@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donate Crypto — Mohammad Kad</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --address-bg: #f1f5f9;
+      --handle-bg: #eff6ff;
+      --handle-border: #bfdbfe;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      max-width: 600px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p { color: var(--muted); font-size: 1rem; }
+
+    /* Trust Handle banner */
+    .handle-banner {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--handle-bg);
+      border: 1px solid var(--handle-border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .handle-info { display: flex; align-items: center; gap: 0.85rem; }
+
+    .handle-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      font-size: 1.1rem; font-weight: 700; flex-shrink: 0;
+    }
+
+    .handle-text .label {
+      font-size: 0.78rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); font-weight: 600;
+    }
+
+    .handle-text .value {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 1.05rem; font-weight: 600; color: var(--text);
+      word-break: break-all;
+    }
+
+    .handle-copy {
+      background: var(--accent); color: #fff; border: none;
+      font-family: inherit; font-weight: 600; font-size: 0.85rem;
+      padding: 0.55rem 0.95rem; border-radius: 8px; cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .handle-copy:hover { background: var(--accent-hover); }
+    .handle-copy:active { transform: scale(0.98); }
+
+    .handle-sub { width: 100%; font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex; flex-direction: column; gap: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .coin-header { display: flex; align-items: center; gap: 0.75rem; }
+
+    .coin-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 1.25rem; font-weight: 700; flex-shrink: 0;
+    }
+
+    .btc { background: #f7931a; color: #fff; }
+    .eth { background: #627eea; color: #fff; }
+    .trx { background: #ef0027; color: #fff; }
+    .gram { background: #0098ea; color: #fff; }
+
+    .coin-name { font-size: 1.15rem; font-weight: 600; }
+    .coin-symbol { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+
+    .address-box {
+      background: var(--address-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .address-box:hover { border-color: var(--accent); background: #e8eefb; }
+
+    .address-box .copied {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--accent); color: #fff;
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 4px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .address-box.copied-state .copied { opacity: 1; }
+
+    .pay-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.5rem;
+      background: var(--accent); color: #fff;
+      text-decoration: none; font-weight: 600; font-size: 0.9rem;
+      padding: 0.65rem 1rem; border-radius: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+      text-align: center;
+    }
+
+    .pay-btn:hover { background: var(--accent-hover); }
+    .pay-btn:active { transform: scale(0.98); }
+    .pay-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+    .note {
+      margin-top: 2.5rem; max-width: 700px; text-align: center;
+      font-size: 0.85rem; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 1.5rem;
+    }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 1.5rem; }
+      .card { padding: 1.25rem; }
+      .handle-banner { padding: 1rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>💰 Donate with Crypto</h1>
+    <p>Thank you for supporting my work. Choose a coin below and send directly to the address.</p>
+  </header>
+
+  <!-- Trust Handle banner -->
+  <section class="handle-banner" aria-label="Trust Wallet handle">
+    <div class="handle-info">
+      <div class="handle-icon">@</div>
+      <div class="handle-text">
+        <div class="label">Trust Wallet Handle</div>
+        <div class="value" id="handle-value">—</div>
+      </div>
+    </div>
+    <button class="handle-copy" id="handle-copy-btn">Copy handle</button>
+    <div class="handle-sub">
+      One handle, all supported chains. Works in any wallet that supports the FIO protocol.
+    </div>
+  </section>
+
+  <!-- Cards are rendered from CONFIG below -->
+  <main class="grid" id="grid"></main>
+
+  <div class="note">
+    Click any address to copy it. Replace the placeholder addresses with your own before publishing.
+  </div>
+
+  <script>
+  /* =====================================================================
+     ⚠️  EDIT ONLY THIS BLOCK — every address lives here in ONE place.
+     ===================================================================== */
+  const CONFIG = {
+    // Your Trust Wallet handle (e.g. "yourname@trust")
+    trustHandle: 'mohammadkad@trust',
+
+    // One entry per coin. To add a coin, copy a block and change the values.
+    // - address : the public receiving address
+    // - coinId  : SLIP-44 coin ID used by Trust Wallet deep links
+    // - iconClass : css class for the icon background (btc / eth / trx / gram)
+    wallets: [
+      {
+        name: 'Bitcoin',
+        symbol: 'BTC · Native SegWit',
+        icon: '₿',
+        iconClass: 'btc',
+        address: 'bc1qn8g7y3jw0d2s28h8l9xlnvk3j3jxapy2e8tu5m',
+        coinId: '0'
+      },
+      {
+        name: 'Ethereum',
+        symbol: 'ETH · ERC-20',
+        icon: 'Ξ',
+        iconClass: 'eth',
+        address: '0x6fEAA0ee088b151deE383B1F7960171FAa91A9B8',
+        coinId: '60'
+      },
+      {
+        name: 'Tron',
+        symbol: 'TRX · TRC-20',
+        icon: 'TR',
+        iconClass: 'trx',
+        address: 'TAnwn37N9emmJ7XAEiFuGhR7CEWPcLdQfw',
+        coinId: '195'
+      },
+      {
+        name: 'Gram',
+        symbol: 'GRAM',
+        icon: 'G',
+        iconClass: 'gram',
+        address: 'UQCxrNQ5YmFPz_JH5EJFT2D9BNkwPasHdSNQdoamIMrGbdlZ',
+        coinId: '396'
+      }
+    ]
+  };
+  /* =====================================================================
+     END OF EDIT BLOCK — you shouldn't need to touch anything below.
+     ===================================================================== */
+
+  // --- Render Trust Handle ---
+  document.getElementById('handle-value').textContent = CONFIG.trustHandle;
+
+  const handleBtn = document.getElementById('handle-copy-btn');
+  handleBtn.addEventListener('click', () => copyText(CONFIG.trustHandle, handleBtn));
+
+  // --- Render wallet cards from CONFIG ---
+  document.getElementById('grid').innerHTML = CONFIG.wallets.map(w => `
+    <div class="card">
+      <div class="coin-header">
+        <div class="coin-icon ${w.iconClass}">${w.icon}</div>
+        <div>
+          <div class="coin-name">${w.name}</div>
+          <div class="coin-symbol">${w.symbol}</div>
+        </div>
+      </div>
+      <div class="address-box" data-address="${w.address}">
+        ${w.address}
+        <span class="copied">Copied!</span>
+      </div>
+      <a class="pay-btn"
+         href="https://link.trustwallet.com/send?coin=${w.coinId}&address=${w.address}"
+         target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        Pay with Trust Wallet
+      </a>
+    </div>
+  `).join('');
+
+  // --- Copy handlers ---
+  document.querySelectorAll('.address-box').forEach(el => {
+    el.addEventListener('click', () => copyText(el.dataset.address, el, true));
+  });
+
+  function copyText(text, target, isAddressBox = false) {
+    if (!text) return;
+
+    const done = () => {
+      if (isAddressBox) {
+        target.classList.add('copied-state');
+        setTimeout(() => target.classList.remove('copied-state'), 1200);
+      } else {
+        const original = target.textContent;
+        target.textContent = 'Copied!';
+        setTimeout(() => { target.textContent = original; }, 1200);
+      }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+  </script>
+
+</body>
+</html>
