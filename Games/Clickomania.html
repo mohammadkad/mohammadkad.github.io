@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clickomania!</title>
+<meta name="claude:search" content="A single-page Clickomania (SameGame) puzzle styled like the classic Windows XP program: a narrow blue title bar window, beige icon toolbar and a black grid of flat red, gray, green, blue and orange tiles. Click groups of same-colored tiles to remove them; includes undo, redo and restart.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --desk:#5a7edc; --frame:#0831d9; --tool:#ece9d8; --ink:#000;
+  --c0:#e8121c; --c1:#c0c0c0; --c2:#0a8c14; --c3:#1428d8; --c4:#ff8c00; --c5:#f2e600;
+  --c6:#12c2d6; --c7:#8e3bd6; --cols:10; --rows:17;
+  --w:min(calc(var(--cols) * 33px),92vw,calc((100vh - 150px) * var(--cols) / var(--rows)));
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --desk:#2a3a66; } }
+:root[data-theme="dark"]{ --desk:#2a3a66; }
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;background:var(--desk);font:12px Tahoma,"Segoe UI",Verdana,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:12px 0}
+.win{width:calc(var(--w) + 8px);background:var(--frame);border-radius:8px 8px 0 0;padding:0 4px 4px;box-shadow:2px 4px 12px rgba(0,0,0,.45)}
+.title{height:30px;display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:13px;text-shadow:1px 1px #0a1f80;
+  background:linear-gradient(#0997ff,#0053ee 8%,#0050ee 40%,#06f 88%,#06f 93%,#005bff 95%,#003dd7);border-radius:8px 8px 0 0;margin:0 -4px;padding:0 5px 0 8px}
+.title .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{width:21px;height:21px;border:1px solid #fff;border-radius:3px;background:linear-gradient(#3c8cff,#0b4fd8);color:#fff;font-size:11px;line-height:1;display:grid;place-items:center;padding:0;cursor:default;text-shadow:none}
+.tb.x{background:linear-gradient(#e8947a,#c8401f)}
+.bar{background:var(--tool);display:flex;gap:2px;padding:4px 4px;border-bottom:1px solid #aca899}
+.bar button{width:26px;height:26px;border:1px solid transparent;border-radius:3px;background:none;color:#1b3a8c;font:700 16px/1 Tahoma,sans-serif;cursor:pointer;padding:0}
+.bar button:hover:not(:disabled){border-color:#8a99c9;background:#f5f3ea}
+.bar button:active:not(:disabled){background:#d8d4c0}
+.bar button:disabled{color:#a3a095;cursor:default}
+.bar button:focus-visible{outline:2px solid #0831d9}
+.bar .sep{width:1px;background:#aca899;margin:2px 3px}
+.play{position:relative;background:#000}
+#fall{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:1px;pointer-events:none}
+#fall i{display:block}
+#fall .f{box-shadow:inset 0 0 0 2px #fff}
+#fall .g{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+#board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1px;background:#000;width:var(--w);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.s{aspect-ratio:1;border:0;padding:0;margin:0;background:#000;display:block;width:100%;cursor:pointer}
+.s[data-c="0"]{background:var(--c0)}.s[data-c="1"]{background:var(--c1)}.s[data-c="2"]{background:var(--c2)}
+.s[data-c="3"]{background:var(--c3)}.s[data-c="4"]{background:var(--c4)}.s[data-c="5"]{background:var(--c5)}.s[data-c="6"]{background:var(--c6)}.s[data-c="7"]{background:var(--c7)}
+.s.e{background:#000;cursor:default}
+.s.hot{box-shadow:inset 0 0 0 3px #000;filter:brightness(1.15)}
+.s:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;background:var(--tool);border:2px solid #0831d9;border-radius:6px;padding:12px;color:#000;box-shadow:0 4px 14px rgba(0,0,0,.6);display:none}
+.pop.on{display:block;max-height:100%;overflow:auto}
+.pad{display:none;gap:4px;padding:4px;background:var(--tool)}
+.fm .pad{display:flex}
+.pad button{flex:1;height:34px;border:1px solid #8a99c9;border-radius:3px;background:linear-gradient(#fff,#ece9d8);color:#1b3a8c;font-size:16px;cursor:pointer;padding:0}
+.pad button:active{background:#d8d4c0}
+.pop h2{margin:0 0 8px;font-size:13px}
+.pop a{color:#0831d9;word-break:break-all}
+.pop p{margin:0 0 8px;line-height:1.4}
+.pop label{display:block;margin:6px 0}
+.pop select{font:inherit;margin-left:6px}
+.pop button{font:inherit;padding:3px 14px;border:1px solid #003c74;border-radius:3px;background:linear-gradient(#fff,#ece9d8 85%,#d6d0c0);cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="title"><span class="t" id="ttl">Clickomania!</span>
+    <span class="tb" aria-hidden="true">&#8211;</span><span class="tb" aria-hidden="true">&#9633;</span><span class="tb x" aria-hidden="true">&#10005;</span></div>
+  <div class="bar" role="toolbar" aria-label="Game controls">
+    <button id="bNew" title="New game" aria-label="New game">&#9638;</button>
+    <button id="bRestart" title="Play this board again" aria-label="Restart this board">&#10226;</button>
+    <button id="bUndo" title="Undo" aria-label="Undo" disabled>&#8630;</button>
+    <button id="bRedo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
+    <span class="sep"></span>
+    <button id="bOpt" title="Options" aria-label="Options">&#9881;</button>
+    <button id="bStat" title="Score and statistics" aria-label="Score and statistics">!</button>
+    <button id="bHelp" title="How to play" aria-label="How to play">?</button>
+    <button id="bAbout" title="About" aria-label="About" style="font-family:Georgia,serif;font-style:italic">i</button>
+  </div>
+  <div class="play">
+    <div id="board" role="grid" aria-label="Game board"></div>
+    <div id="fall" aria-hidden="true"></div>
+    <div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-a="L" aria-label="Move left">&#9664;</button><button data-a="R" aria-label="Move right">&#9654;</button><button data-a="T" aria-label="Rotate">&#10227;</button><button data-a="D" aria-label="Move down">&#9660;</button><button data-a="H" aria-label="Drop">&#10515;</button>
+  </div>
+</div>
+<script>
+(function(){
+  var COLS=10, ROWS=17, nColors=5;
+  var SIZES=[['Small',8,12],['Default',10,17],['Wide',15,10],['Large',15,20],['Huge',20,25]];
+  function bkey(){return 'clk-best-'+nColors+'-'+COLS+'x'+ROWS+(falling?'-f':'');}
+  function applySize(){var s=document.documentElement.style;s.setProperty('--cols',COLS);s.setProperty('--rows',ROWS);}
+  var board=[], start=[], score=0, undoS=[], redoS=[], over=false, hover=null, best=0;
+  var $=function(i){return document.getElementById(i);};
+  var piece=null, timer=0, falling=false, speed=650, fallEl=$('fall');
+  var boardEl=$('board'), pop=$('pop'), ttl=$('ttl');
+  var bUndo=$('bUndo'), bRedo=$('bRedo');
+
+  function copy(b){return b.map(function(r){return r.slice();});}
+  function pts(n){return (n-2)*(n-2);}
+  function loadBest(){ best=0; try{best=parseInt(localStorage.getItem(bkey())||'0',10)||0;}catch(e){} }
+  function saveBest(){ if(score>best){best=score; try{localStorage.setItem(bkey(),String(best));}catch(e){}} }
+
+  function fresh(){
+    applySize();
+    var b=[], top=falling?Math.max(5,Math.round(ROWS*0.4)):0; for(var r=0;r<ROWS;r++){var row=[];for(var c=0;c<COLS;c++)row.push(r<top?-1:Math.floor(Math.random()*nColors));b.push(row);}
+    start=copy(b); reset();
+  }
+  function reset(){ board=copy(start); score=0; undoS=[]; redoS=[]; over=false; hover=null; piece=null; loadBest(); closePop(); render(); drawPiece(); startTimer(); }
+
+  function group(r,c){
+    var col=board[r][c]; if(col<0) return [];
+    var seen={}, st=[[r,c]], out=[]; seen[r*COLS+c]=1;
+    while(st.length){
+      var p=st.pop(); out.push(p);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nr=p[0]+d[0], nc=p[1]+d[1];
+        if(nr<0||nc<0||nr>=ROWS||nc>=COLS) return;
+        var k=nr*COLS+nc; if(seen[k]||board[nr][nc]!==col) return;
+        seen[k]=1; st.push([nr,nc]);
+      });
+    }
+    return out;
+  }
+  function collapse(){
+    for(var c=0;c<COLS;c++){ var w=ROWS-1;
+      for(var r=ROWS-1;r>=0;r--) if(board[r][c]>=0){var v=board[r][c];board[r][c]=-1;board[w][c]=v;w--;} }
+    var d=0;
+    for(var s=0;s<COLS;s++) if(board[ROWS-1][s]>=0){
+      if(s!==d) for(var r2=0;r2<ROWS;r2++){board[r2][d]=board[r2][s];board[r2][s]=-1;}
+      d++; }
+  }
+  function left(){var n=0;board.forEach(function(r){r.forEach(function(v){if(v>=0)n++;});});return n;}
+  function hasMove(){
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var v=board[r][c]; if(v<0)continue;
+      if(c+1<COLS&&board[r][c+1]===v)return true; if(r+1<ROWS&&board[r+1][c]===v)return true;}
+    return false;
+  }
+
+  function play(r,c){
+    if(over) return;
+    var g=group(r,c); if(g.length<2) return;
+    if(!falling){undoS.push({b:copy(board),s:score}); redoS=[];}
+    g.forEach(function(p){board[p[0]][p[1]]=-1;});
+    score+=pts(g.length); collapse(); hover=null;
+    if(falling){fixPiece(); saveBest(); render(); drawPiece(); return;}
+    var n=left();
+    if(n===0){ score+=1000; over=true; saveBest(); render(); showEnd('Board cleared!','Bonus +1000. Final score: '+score+'.'); return; }
+    if(!hasMove()){ var pen=n*2; score=Math.max(0,score-pen); over=true; saveBest();
+      render(); showEnd('No more moves','Stones left: '+n+' (&minus;'+pen+' points). Final score: '+score+'.'); return; }
+    saveBest(); render();
+  }
+  function undo(){ if(falling||!undoS.length) return; redoS.push({b:copy(board),s:score}); var h=undoS.pop(); board=h.b; score=h.s; over=false; hover=null; closePop(); render(); }
+  function redo(){ if(falling||!redoS.length) return; undoS.push({b:copy(board),s:score}); var h=redoS.pop(); board=h.b; score=h.s; hover=null; render(); }
+
+  function render(){
+    var hot={};
+    if(hover&&!over){var g=group(hover[0],hover[1]); if(g.length>=2) g.forEach(function(p){hot[p[0]*COLS+p[1]]=1;});}
+    var h='';
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+      var v=board[r][c];
+      h+= v<0 ? '<button class="s e" tabindex="-1" aria-hidden="true"></button>'
+              : '<button class="s'+(hot[r*COLS+c]?' hot':'')+'" data-c="'+v+'" data-r="'+r+'" data-k="'+c+'" aria-label="Stone, color '+(v+1)+', row '+(r+1)+', column '+(c+1)+'"></button>';
+    }
+    boardEl.innerHTML=h;
+    bUndo.disabled=falling||!undoS.length; bRedo.disabled=falling||!redoS.length;
+    var tip='';
+    if(hover&&!over){var gg=group(hover[0],hover[1]); if(gg.length>=2) tip=' \u2013 '+gg.length+' stones = '+pts(gg.length);}
+    ttl.textContent='Clickomania! \u2013 '+score+' pts, '+left()+' left'+tip;
+  }
+
+  /* ---- Falling blocks mode ---- */
+  var SHAPES=[
+    [[0,0],[0,1],[0,2],[0,3]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],
+    [[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]]];
+  function fits(cs,r,c){
+    for(var i=0;i<cs.length;i++){var rr=r+cs[i][0],cc=c+cs[i][1];
+      if(cc<0||cc>=COLS||rr>=ROWS) return false;
+      if(rr>=0&&board[rr][cc]>=0) return false;}
+    return true;
+  }
+  function gravity(){
+    for(var c=0;c<COLS;c++){var w=ROWS-1;
+      for(var r=ROWS-1;r>=0;r--) if(board[r][c]>=0){var v=board[r][c];board[r][c]=-1;board[w][c]=v;w--;}}
+  }
+  function trySpawn(){
+    var cs=SHAPES[Math.floor(Math.random()*SHAPES.length)].map(function(p){return [p[0],p[1],Math.floor(Math.random()*nColors)];});
+    var w=0; cs.forEach(function(p){w=Math.max(w,p[1]+1);});
+    var ok=[];
+    for(var c=0;c<=COLS-w;c++){
+      var free=true;
+      for(var r=0;r<4&&free;r++)for(var k=c;k<c+w;k++) if(board[r][k]>=0){free=false;break;}
+      if(free) ok.push(c);
+    }
+    if(!ok.length) return false;
+    piece={cs:cs,r:0,c:ok[Math.floor(Math.random()*ok.length)]};
+    return true;
+  }
+  function landRow(){var r=piece.r;while(fits(piece.cs,r+1,piece.c))r++;return r;}
+  function drawPiece(){
+    if(!piece||!falling){fallEl.innerHTML='';return;}
+    var h='',gr=landRow();
+    piece.cs.forEach(function(p){h+='<i class="g" style="grid-area:'+(gr+p[0]+1)+'/'+(piece.c+p[1]+1)+'"></i>';});
+    piece.cs.forEach(function(p){h+='<i class="f" style="background:var(--c'+p[2]+');grid-area:'+(piece.r+p[0]+1)+'/'+(piece.c+p[1]+1)+'"></i>';});
+    fallEl.innerHTML=h;
+  }
+  function lock(){
+    piece.cs.forEach(function(p){var rr=piece.r+p[0]; if(rr>=0) board[rr][piece.c+p[1]]=p[2];});
+    piece=null; gravity(); render(); drawPiece();
+  }
+  function fixPiece(){ if(!piece) return; while(piece.r>=0&&!fits(piece.cs,piece.r,piece.c)) piece.r--; if(piece.r<0) piece=null; }
+  function endFall(){ over=true; saveBest(); render(); showEnd('Game over','No room for new blocks and no moves left. Final score: '+score+'.'); }
+  function tick(){
+    if(!falling||over||document.hidden||pop.className.indexOf('on')>-1) return;
+    if(!piece){ if(!trySpawn()){ if(!hasMove()) endFall(); return; } drawPiece(); return; }
+    if(fits(piece.cs,piece.r+1,piece.c)){piece.r++; drawPiece();} else lock();
+  }
+  function startTimer(){ clearInterval(timer); document.querySelector('.win').classList.toggle('fm',falling); if(falling) timer=setInterval(tick,speed); }
+  function move(dc){ if(!piece||over) return; if(fits(piece.cs,piece.r,piece.c+dc)){piece.c+=dc;drawPiece();} }
+  function down(){ if(!piece||over) return; if(fits(piece.cs,piece.r+1,piece.c)){piece.r++;drawPiece();} else lock(); }
+  function drop(){ if(!piece||over) return; piece.r=landRow(); lock(); }
+  function rotate(){
+    if(!piece||over) return;
+    var rs=piece.cs.map(function(p){return [p[1],-p[0],p[2]];}), mc=0;
+    rs.forEach(function(p){mc=Math.min(mc,p[1]);}); rs.forEach(function(p){p[1]-=mc;});
+    var kicks=[0,-1,1,-2,2];
+    for(var i=0;i<kicks.length;i++) if(fits(rs,piece.r,piece.c+kicks[i])){piece.cs=rs;piece.c+=kicks[i];drawPiece();return;}
+  }
+
+  function closePop(){ pop.className='pop'; pop.innerHTML=''; }
+  function openPop(html){ pop.innerHTML=html; pop.className='pop on'; var b=pop.querySelector('button'); if(b) b.focus(); }
+  function showEnd(h,t){ openPop('<h2>'+h+'</h2><p>'+t+'</p><button id="pNew">New game</button> <button id="pClose">Close</button>');
+    $('pNew').onclick=fresh; $('pClose').onclick=closePop; }
+
+  function tgt(e){var t=e.target.closest&&e.target.closest('.s[data-c]'); return t?[+t.dataset.r,+t.dataset.k]:null;}
+  boardEl.addEventListener('click',function(e){var p=tgt(e); if(p) play(p[0],p[1]);});
+  boardEl.addEventListener('pointerover',function(e){
+    if(e.pointerType==='touch') return;
+    var p=tgt(e); if(p&&(!hover||hover[0]!==p[0]||hover[1]!==p[1])){hover=p;render();}
+  });
+  boardEl.addEventListener('pointerleave',function(){if(hover){hover=null;render();}});
+
+  $('bNew').onclick=fresh;
+  $('bRestart').onclick=reset;
+  bUndo.onclick=undo; bRedo.onclick=redo;
+  $('bStat').onclick=function(){
+    openPop('<h2>Statistics</h2><p>Score: '+score+'<br>Stones left: '+left()+'<br>Best score ('+nColors+' colors, '+COLS+'×'+ROWS+'): '+best+'</p><button id="pClose">OK</button>');
+    $('pClose').onclick=closePop; };
+  $('bHelp').onclick=function(){
+    openPop('<h2>How to play</h2><p>Click a group of two or more touching stones of the same color to remove it. Stones above fall down; empty columns close to the left. A group of n stones scores (n&minus;2)&sup2; points. Clear the board for +1000.</p>'+(falling?'<p>Falling blocks: when there is room, a random piece drops from the top. Move it with the arrow keys or the buttons below the board, rotate with Up, drop with Space. It joins the board when it lands. Undo is off in this mode.</p>':'')+'<button id="pClose">OK</button>');
+    $('pClose').onclick=closePop; };
+  $('bAbout').onclick=function(){
+    openPop('<h2>About Clickomania!</h2><p>Author: Mohammad Kadkhodaei<br>Version: 1.0<br>Github: <a href="https://github.com/mohammadkad/Clickomania" target="_blank" rel="noopener noreferrer">github.com/mohammadkad/Clickomania</a></p><button id="pClose">OK</button>');
+    $('pClose').onclick=closePop; };
+  $('bOpt').onclick=function(){
+    var o='',z='';
+    for(var i=3;i<=8;i++)o+='<option'+(i===nColors?' selected':'')+'>'+i+'</option>';
+    SIZES.forEach(function(s,k){z+='<option value="'+k+'"'+(s[1]===COLS&&s[2]===ROWS?' selected':'')+'>'+s[0]+' ('+s[1]+'×'+s[2]+')</option>';});
+    openPop('<h2>Options</h2><label>Colors <select id="oc">'+o+'</select></label><label>Board size <select id="os">'+z+'</select></label><label>Mode <select id="om"><option value="0"'+(falling?'':' selected')+'>Classic</option><option value="1"'+(falling?' selected':'')+'>Falling blocks</option></select></label><label>Fall speed <select id="osp">'+[['Slow',1000],['Normal',650],['Fast',350]].map(function(s){return '<option value="'+s[1]+'"'+(s[1]===speed?' selected':'')+'>'+s[0]+'</option>';}).join('')+'</select></label><button id="pOk">OK (new game)</button> <button id="pClose">Cancel</button>');
+    $('pOk').onclick=function(){nColors=+$('oc').value;var s=SIZES[+$('os').value];COLS=s[1];ROWS=s[2];falling=$('om').value==='1';speed=+$('osp').value;fresh();}; $('pClose').onclick=closePop; };
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') closePop();
+    if(falling&&!over&&pop.className.indexOf('on')<0){
+      var k=e.key, used=true;
+      if(k==='ArrowLeft'||k==='a'||k==='A') move(-1);
+      else if(k==='ArrowRight'||k==='d'||k==='D') move(1);
+      else if(k==='ArrowUp'||k==='w'||k==='W'||k==='r'||k==='R') rotate();
+      else if(k==='ArrowDown'||k==='s'||k==='S') down();
+      else if(k===' ') drop();
+      else used=false;
+      if(used) e.preventDefault();
+    }
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();}
+    if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();redo();}
+  });
+  $('pad').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||!falling||pop.className.indexOf('on')>-1) return;
+    var a=b.dataset.a;
+    if(a==='L') move(-1); else if(a==='R') move(1); else if(a==='T') rotate(); else if(a==='D') down(); else if(a==='H') drop();
+  });
+  fresh();
+})();
+</script>
+</body>
+</html>
