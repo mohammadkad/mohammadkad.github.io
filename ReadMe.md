@@ -10,23 +10,3 @@
 - [Clickomania](https://mohammadkad.github.io/Games/Clickomania.html)
 
 #### 💰 [Donation](https://mohammadkad.github.io/Donate.html)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-محمد کدخدائی الیادرانی
