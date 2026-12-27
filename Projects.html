@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Projects — Mohammad Kad</title>
+  <style>
+    :root {
+      --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#64748b;
+      --accent:#2563eb; --accent-hover:#1d4ed8; --border:#e2e8f0;
+      --handle-bg:#eff6ff; --handle-border:#bfdbfe; --radius:12px;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:2rem 1rem; }
+    header { text-align:center; margin-bottom:2rem; max-width:600px; }
+    h1 { font-size:2rem; letter-spacing:-0.02em; margin-bottom:.5rem; }
+    header p, .status { color:var(--muted); }
+    .banner, .tools, .grid { width:100%; max-width:1100px; }
+    .banner { background:var(--handle-bg); border:1px solid var(--handle-border); border-radius:var(--radius); padding:1.25rem 1.5rem; margin-bottom:1.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .who, .head { display:flex; align-items:center; gap:.75rem; min-width:0; }
+    .icon { width:40px; height:40px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; flex-shrink:0; }
+    .label { font-size:.85rem; color:var(--muted); }
+    .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:.55rem 1rem; border-radius:8px; text-align:center; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn.alt { background:var(--handle-bg); color:var(--accent); border:1px solid var(--handle-border); }
+    .tools { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1.25rem; }
+    input[type=search], select { font:inherit; font-size:.9rem; color:var(--text); background:var(--card); border:1px solid var(--border); border-radius:8px; padding:.55rem .75rem; }
+    input[type=search] { flex:1; min-width:200px; }
+    .tools label { font-size:.85rem; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1.25rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; display:flex; flex-direction:column; gap:1rem; box-shadow:0 1px 3px rgba(15,23,42,.06); transition:.2s; }
+    .card:hover { border-color:var(--accent); box-shadow:0 6px 16px rgba(37,99,235,.12); transform:translateY(-2px); }
+    .card h2 { font-size:1.1rem; line-height:1.3; overflow-wrap:anywhere; }
+    .desc { font-size:.9rem; color:var(--muted); flex:1; overflow-wrap:anywhere; }
+    .actions { display:flex; gap:.5rem; }
+    .actions .btn { flex:1; }
+    .status { margin:1.5rem 0; text-align:center; }
+    footer { margin-top:2.5rem; font-size:.85rem; }
+    footer a { color:var(--accent); }
+    :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+    @media (max-width:480px) { h1 { font-size:1.5rem; } .card { padding:1.25rem; } }
+    @media (prefers-reduced-motion:reduce) { .card { transition:none; } .card:hover { transform:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 My Projects</h1>
+    <p>Code I’ve written and shared on GitHub. This list updates itself from my repositories.</p>
+  </header>
+
+  <section class="banner">
+    <div class="who">
+      <div class="icon">@</div>
+      <div><strong>mohammadkad</strong><div class="label" id="summary">GitHub profile</div></div>
+    </div>
+    <a class="btn" href="https://github.com/mohammadkad">View GitHub profile</a>
+  </section>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search projects" aria-label="Search projects">
+    <select id="lang" aria-label="Language"><option value="">All languages</option></select>
+    <select id="sort" aria-label="Sort by">
+      <option value="updated">Recently updated</option>
+      <option value="stars">Most stars</option>
+      <option value="name">Name</option>
+    </select>
+    <label><input type="checkbox" id="forks"> Show forks</label>
+  </div>
+
+  <main class="grid" id="grid"></main>
+  <p class="status" id="status" role="status">Loading projects…</p>
+  <footer><a href="Donate.html">Support my work</a></footer>
+
+<script>
+const USER = 'mohammadkad';
+const HIDE = [USER, USER + '.github.io'];   // repos you don't want listed
+const CACHE = 'repos-' + USER;
+const COLORS = { Python:'#3572A5', HTML:'#e34c26', 'C#':'#178600', 'Jupyter Notebook':'#DA5B0B', Pascal:'#8a7a1f', CSS:'#663399', JavaScript:'#a38f00' };
+const $ = id => document.getElementById(id);
+let repos = [];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function link(text, href, cls) {
+  const a = el('a', cls, text);
+  a.href = href;
+  return a;
+}
+
+function card(r) {
+  const c = el('article', 'card');
+  const head = el('div', 'head');
+  const icon = el('div', 'icon', (r.language || r.name).slice(0, 2));
+  icon.style.background = COLORS[r.language] || '#64748b';
+  const title = el('div');
+  const meta = [r.language || 'Other'];
+  if (r.stargazers_count) meta.push('★ ' + r.stargazers_count);
+  if (r.fork) meta.push('fork');
+  title.append(el('h2', '', r.name.replace(/[-_]/g, ' ')), el('div', 'label', meta.join(', ')));
+  head.append(icon, title);
+
+  const actions = el('div', 'actions');
+  actions.append(link('View code', r.html_url, 'btn'));
+  const demo = r.homepage || (r.has_pages ? `https://${USER}.github.io/${r.name}/` : '');
+  if (/^https?:\/\//.test(demo)) actions.append(link('Open demo', demo, 'btn alt'));
+
+  c.append(head, el('p', 'desc', r.description || 'No description yet.'), actions);
+  return c;
+}
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const sort = $('sort').value;
+  const list = repos
+    .filter(r => ($('forks').checked || !r.fork)
+      && (!$('lang').value || r.language === $('lang').value)
+      && (r.name + ' ' + (r.description || '')).toLowerCase().includes(q))
+    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name)
+      : sort === 'stars' ? b.stargazers_count - a.stargazers_count
+      : b.pushed_at.localeCompare(a.pushed_at));
+  $('grid').replaceChildren(...list.map(card));
+  $('summary').textContent = `${list.length} projects shown`;
+  $('status').textContent = list.length ? '' : 'No projects match. Try a different search or filter.';
+}
+
+function show(data) {
+  repos = data.filter(r => !HIDE.includes(r.name));
+  [...new Set(repos.map(r => r.language).filter(Boolean))].sort()
+    .forEach(l => $('lang').add(new Option(l, l)));
+  render();
+}
+
+async function load() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(CACHE)); } catch {}
+  // Cache for 1 hour: GitHub allows 60 anonymous requests per hour
+  if (saved && Date.now() - saved.time < 3600000) return show(saved.data);
+  try {
+    const data = [];
+    for (let page = 1; ; page++) {
+      const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&page=${page}`);
+      if (!res.ok) throw new Error(res.status);
+      const batch = await res.json();
+      data.push(...batch);
+      if (batch.length < 100) break;
+    }
+    try { localStorage.setItem(CACHE, JSON.stringify({ time: Date.now(), data })); } catch {}
+    show(data);
+  } catch {
+    if (saved) return show(saved.data);
+    $('status').textContent = 'GitHub didn’t return the project list. Reload in a while, or use the profile button above.';
+  }
+}
+
+['q', 'lang', 'sort', 'forks'].forEach(id => $(id).addEventListener('input', render));
+load();
+</script>
+</body>
+</html>
