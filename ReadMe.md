@@ -2,7 +2,6 @@
 
 - I'm Mohammad - I'm a software engineer. I'm interested in development, astronomy and photography.
 
-
 [![My Skills](https://skillicons.dev/icons?i=js,py,cs)](https://skillicons.dev)
 
 ### My Games:
