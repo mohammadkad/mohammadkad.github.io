@@ -144,16 +144,24 @@ async function load() {
     const data = [];
     for (let page = 1; ; page++) {
       const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&page=${page}`);
-      if (!res.ok) throw new Error(res.status);
+      if (!res.ok) {
+        const reset = res.headers.get('x-ratelimit-reset');
+        throw new Error(res.headers.get('x-ratelimit-remaining') === '0'
+          ? `request limit reached, try again after ${new Date(reset * 1000).toLocaleTimeString()}`
+          : `GitHub answered with error ${res.status}`);
+      }
       const batch = await res.json();
       data.push(...batch);
       if (batch.length < 100) break;
     }
     try { localStorage.setItem(CACHE, JSON.stringify({ time: Date.now(), data })); } catch {}
     show(data);
-  } catch {
+  } catch (err) {
     if (saved) return show(saved.data);
-    $('status').textContent = 'GitHub didn’t return the project list. Reload in a while, or use the profile button above.';
+    const why = err instanceof TypeError
+      ? 'the browser could not connect to api.github.com (a preview window, ad blocker, VPN or firewall can block it)'
+      : err.message;
+    $('status').textContent = `The project list didn’t load: ${why}.`;
   }
 }
 
