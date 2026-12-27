@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Projects — Mohammad Kad</title>
+  <title>My Projects — Mohammad Kadkhodaei</title>
   <style>
     :root {
       --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#64748b;
@@ -35,7 +35,7 @@
     .actions { display:flex; gap:.5rem; }
     .actions .btn { flex:1; }
     .status { margin:1.5rem 0; text-align:center; }
-    footer { margin-top:2.5rem; font-size:.85rem; }
+    footer { margin-top:2.5rem; font-size:.85rem; text-align:center; color:var(--muted); }
     footer a { color:var(--accent); }
     :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
     @media (max-width:480px) { h1 { font-size:1.5rem; } .card { padding:1.25rem; } }
@@ -69,7 +69,10 @@
 
   <main class="grid" id="grid"></main>
   <p class="status" id="status" role="status">Loading projects…</p>
-  <footer><a href="Donate.html">Support my work</a></footer>
+  <footer>
+    <a href="Donate.html">Support my work</a>
+    <p>© 2013–<span id="year">2026</span> Mohammad Kadkhodaei</p>
+  </footer>
 
 <script>
 const USER = 'mohammadkad';
@@ -166,6 +169,7 @@ async function load() {
 }
 
 ['q', 'lang', 'sort', 'forks'].forEach(id => $(id).addEventListener('input', render));
+$('year').textContent = new Date().getFullYear();
 load();
 </script>
 </body>
